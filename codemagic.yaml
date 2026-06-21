@@ -1,0 +1,33 @@
+workflows:
+  navigator-pro-ios:
+    name: Navigator Pro iOS
+    max_build_duration: 120
+    instance_type: mac_mini_m2
+
+    environment:
+      xcode: latest
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.navigatorpro.app
+      vars:
+        XCODE_PROJECT: "NavigatorPro/NavigatorPro.xcodeproj"
+        XCODE_SCHEME: "NavigatorPro"
+
+    scripts:
+      # Add the App Store Connect API key, certificate, and provisioning
+      # profile in Codemagic Team settings before running the build.
+      - name: Set up code signing settings on Xcode project
+        script: xcode-project use-profiles
+
+      - name: Build ipa for distribution
+        script: |
+          xcode-project build-ipa \
+            --project "$CM_BUILD_DIR/$XCODE_PROJECT" \
+            --scheme "$XCODE_SCHEME"
+
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+      - $HOME/Library/Developer/Xcode/DerivedData/**/Build/**/*.app
+      - $HOME/Library/Developer/Xcode/DerivedData/**/Build/**/*.dSYM
+
